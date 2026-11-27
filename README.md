@@ -16,8 +16,8 @@ The backtest is on screen immediately. It starts on a built-in 260-window replay
 ## What it does
 
 - **Backtester** — runs the strategy over the last ~400 Binance 5-minute windows (or a CSV you upload) with realistic spread, fee, and latency slippage (0 / 500 / 2000 ms). KPI cards show net P&L, win rate, EV per trade, profit factor, max drawdown, a Sharpe-style score, and Brier score versus the book, plus an equity curve, calibration, and a full trade log. Export CSV or JSON.
-- **Strategy controls** — entry window (default last 90s–30s of the candle), momentum threshold, minimum edge, 88¢ price cap, spread, fee, and fixed-dollar or fractional-Kelly sizing. Verdicts update live as you edit.
-- **Live desk** — Binance spot, the current 5-minute window, model vs market odds, and a paper UP/DOWN ticket. A **LIVE** or **SIMULATED ODDS** badge makes the data source obvious. Arm the scanner or place a paper fill; it settles when the window closes (a tie counts as Up).
+- **Strategy controls** — entry window (default last 90s–30s of the candle), momentum threshold, minimum edge, 88¢ price cap, spread, fee, and fixed-dollar or fractional-Kelly sizing. Paper capital defaults to **$100**. Every backtest fill and live-desk paper order is hard-capped at an editable **max trade size (default $5)**. Verdicts update live as you edit.
+- **Live desk** — Binance spot, the current 5-minute window, model vs market odds, and a paper UP/DOWN ticket. A **LIVE** or **SIMULATED ODDS** badge makes the data source obvious. Arm the scanner or place a paper fill (max $5 by default); it settles when the window closes (a tie counts as Up). Paper equity starts at $100.
 - **Cross-venue scan** — compares Polymarket 5-minute Up/Down with Kalshi’s 15-minute BTC market and flags a pair only when the two asks plus fees are under 98¢. Those are different contracts, so a flag is a price discrepancy, not a locked arb.
 - **CSV replay** — upload `timestamp, open_btc, close_btc, yes_price, no_price` (optional `spot_btc`) to backtest against real yes/no prints. Without those columns, contract prices stay on the synthetic book.
 

@@ -18,6 +18,8 @@ export type Params = {
   fixedStake: number;
   kellyFraction: number;
   bankroll: number;
+  /** Hard cap on every paper fill (fixed, Kelly, live desk). */
+  maxStake: number;
 };
 
 export const DEFAULT_PARAMS: Params = {
@@ -31,9 +33,10 @@ export const DEFAULT_PARAMS: Params = {
   feeCents: 0,
   latencyMs: 500,
   sizing: "fixed",
-  fixedStake: 100,
+  fixedStake: 5,
   kellyFraction: 0.25,
-  bankroll: 10000,
+  bankroll: 100,
+  maxStake: 5,
 };
 
 export type Candle1m = {

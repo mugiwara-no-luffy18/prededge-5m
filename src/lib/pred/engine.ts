@@ -270,11 +270,19 @@ export function assessWindow(w: PricedWindow, params: Params, sigma: number): As
   };
 }
 
+/** Clip a raw stake to available equity and the editable max-trade cap. */
+export function clipStake(params: Params, available: number, raw: number): number {
+  if (!(available >= 0.5) || !(raw >= 0.5)) return 0;
+  return Math.min(params.maxStake, available, raw);
+}
+
 function stakeFor(params: Params, equity: number, prob: number, entry: number): number {
-  if (equity < 1) return 0;
-  if (params.sizing === "fixed") return Math.min(params.fixedStake, equity);
-  const f = Math.min(1, kellyFull(prob, entry) * params.kellyFraction);
-  return Math.min(equity, equity * f);
+  if (equity < 0.5) return 0;
+  const raw =
+    params.sizing === "fixed"
+      ? params.fixedStake
+      : equity * Math.min(1, kellyFull(prob, entry) * params.kellyFraction);
+  return clipStake(params, equity, raw);
 }
 
 function pnlOf(stake: number, entry: number, win: boolean): number {
@@ -315,7 +323,7 @@ export function runBacktest(windows: PricedWindow[], params: Params): BacktestRe
     if (a.side && a.entry != null && a.edge != null) {
       const prob = a.side === "UP" ? a.pUp : 1 - a.pUp;
       const stake = stakeFor(params, equity, prob, a.entry);
-      if (stake >= 1) {
+      if (stake >= 0.5) {
         const win = a.side === "UP" ? a.y === 1 : a.y === 0;
         const pnl = pnlOf(stake, a.entry, win);
         equity += pnl;

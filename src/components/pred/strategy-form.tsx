@@ -26,7 +26,8 @@ export function StrategyForm(props: Props) {
         <h2 className="text-sm font-medium text-fg">Strategy</h2>
         <p className="mt-1 text-xs leading-relaxed text-muted">
           Signals only inside the entry window. Edge is model probability minus the ask, the fee, and a 1.2¢
-          latency penalty per second.
+          latency penalty per second. Paper capital starts at $100, and every fill is capped at the max-trade
+          size (default $5).
         </p>
       </div>
 
@@ -82,14 +83,20 @@ export function StrategyForm(props: Props) {
         <Field
           label="Bankroll $"
           value={p.bankroll}
-          step={100}
+          step={5}
           onChange={(bankroll) => onChange({ bankroll })}
+        />
+        <Field
+          label="Max trade $"
+          value={p.maxStake}
+          step={0.5}
+          onChange={(maxStake) => onChange({ maxStake })}
         />
         {p.sizing === "fixed" ? (
           <Field
             label="Stake $"
             value={p.fixedStake}
-            step={10}
+            step={0.5}
             onChange={(fixedStake) => onChange({ fixedStake })}
           />
         ) : (

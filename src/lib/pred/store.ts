@@ -18,6 +18,7 @@ type PredState = {
 function cleanParams(patch: Partial<Params>, prev: Params): Params {
   const next = { ...prev, ...patch };
   const latency = next.latencyMs === 2000 || next.latencyMs === 500 || next.latencyMs === 0 ? next.latencyMs : prev.latencyMs;
+  const maxStake = clamp(Number(next.maxStake) || prev.maxStake, 0.5, 1_000);
   return {
     entryHi: clamp(Number(next.entryHi) || prev.entryHi, 5, 300),
     entryLo: clamp(Number(next.entryLo) || 0, 0, 240),
@@ -29,9 +30,10 @@ function cleanParams(patch: Partial<Params>, prev: Params): Params {
     feeCents: clamp(Number(next.feeCents) || 0, 0, 15),
     latencyMs: latency,
     sizing: next.sizing === "kelly" ? "kelly" : "fixed",
-    fixedStake: clamp(Number(next.fixedStake) || prev.fixedStake, 1, 1_000_000),
+    fixedStake: clamp(Number(next.fixedStake) || prev.fixedStake, 0.5, maxStake),
     kellyFraction: clamp(Number(next.kellyFraction) || prev.kellyFraction, 0.05, 1),
-    bankroll: clamp(Number(next.bankroll) || prev.bankroll, 10, 100_000_000),
+    bankroll: clamp(Number(next.bankroll) || prev.bankroll, 5, 1_000_000),
+    maxStake,
   };
 }
 
@@ -64,7 +66,7 @@ export const usePred = create<PredState>()(
       resetPaper: () => set({ paper: [] }),
     }),
     {
-      name: "prededge-5m-v1",
+      name: "prededge-5m-v2",
       skipHydration: true,
       partialize: (s) => ({ params: s.params, paper: s.paper, armed: s.armed }),
     },

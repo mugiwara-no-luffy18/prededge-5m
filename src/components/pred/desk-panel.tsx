@@ -105,7 +105,7 @@ export function DeskPanel(props: Props) {
           </button>
           <button
             type="button"
-            disabled={!s || props.available < 1 || props.open == null}
+            disabled={!s || props.available < 0.5 || props.open == null}
             onClick={() => props.onBuy("UP")}
             className="h-11 rounded-sm border border-border px-3 text-sm text-up hover:bg-surface-2 disabled:opacity-40"
           >
@@ -114,7 +114,7 @@ export function DeskPanel(props: Props) {
           </button>
           <button
             type="button"
-            disabled={!s || props.available < 1 || props.open == null}
+            disabled={!s || props.available < 0.5 || props.open == null}
             onClick={() => props.onBuy("DOWN")}
             className="h-11 rounded-sm border border-border px-3 text-sm text-down hover:bg-surface-2 disabled:opacity-40"
           >
@@ -123,7 +123,8 @@ export function DeskPanel(props: Props) {
           </button>
         </div>
         <p className="mt-2 text-xs text-faint">
-          Paper equity {fmtMoney(props.equity)} · available {fmtMoney(props.available)} · no orders leave this browser
+          Paper equity {fmtMoney(props.equity)} · available {fmtMoney(props.available)} · max{" "}
+          {fmtMoney(props.params.maxStake)} / trade · no orders leave this browser
           {props.oddsLive ? "" : " · fill uses simulated odds"}.
           {props.spotLive ? "" : " Spot is a replay."}
         </p>

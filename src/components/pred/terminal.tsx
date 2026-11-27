@@ -6,6 +6,7 @@ import { DeskPanel } from "@/components/pred/desk-panel";
 import { StrategyForm } from "@/components/pred/strategy-form";
 import {
   buildSyntheticMinutes,
+  clipStake,
   entryPrice,
   evaluateLive,
   groupWindows,
@@ -174,7 +175,7 @@ export function Terminal() {
     : syntheticBook(signal?.mid ?? seededMid, Math.floor(windowStart / 1000) || 7);
 
   useEffect(() => {
-    if (!armed || !signal?.side || !signal.inWindow || signal.entry == null || signal.stake < 1 || open == null || price == null) {
+    if (!armed || !signal?.side || !signal.inWindow || signal.entry == null || signal.stake < 0.5 || open == null || price == null) {
       return;
     }
     const side = signal.side;
@@ -183,7 +184,7 @@ export function Terminal() {
       windowStart,
       side,
       entry: signal.entry,
-      stake: Math.min(available, signal.stake),
+      stake: clipStake(params, available, signal.stake),
       openBtc: open,
       spot: price,
       deltaPct: signal.deltaPct,
@@ -192,9 +193,10 @@ export function Terminal() {
       status: "OPEN",
       pnl: 0,
     };
-    if (fill.stake >= 1) addPaper(fill);
+    if (fill.stake >= 0.5) addPaper(fill);
   }, [
     armed,
+    params,
     signal?.side,
     signal?.inWindow,
     signal?.entry,
@@ -218,8 +220,8 @@ export function Terminal() {
       params.sizing === "fixed"
         ? params.fixedStake
         : equity * Math.min(1, kellyFull(prob, entry) * params.kellyFraction);
-    const stake = Math.min(available, raw);
-    if (stake < 1) return;
+    const stake = clipStake(params, available, raw);
+    if (stake < 0.5) return;
     addPaper({
       id: `${windowStart}-${side}`,
       windowStart,
